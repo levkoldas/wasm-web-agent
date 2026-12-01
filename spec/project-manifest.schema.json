@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/levkoldas/wasm-web-agent/main/spec/project-manifest.schema.json",
+  "title": "Wasm Workbench project manifest",
+  "type": "object",
+  "properties": {
+    "modules": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "required": ["name", "path"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[A-Za-z0-9_.-]{1,64}$" },
+          "path": { "type": "string", "maxLength": 400, "pattern": "\\.(wat|wasm)$" }
+        }
+      }
+    },
+    "tests": { "type": "string", "maxLength": 400, "pattern": "\\.json$" }
+  }
+}

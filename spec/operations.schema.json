@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/levkoldas/wasm-web-agent/main/spec/operations.schema.json",
+  "title": "Wasm Workbench asynchronous operation contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["op"],
+  "properties": {
+    "op": {
+      "enum": [
+        "run_draft", "check_draft", "source_commit", "source_search",
+        "agent_turn", "agent_cancel", "agent_resume", "agent_tool", "agent_connection",
+        "new_workspace", "rename_workspace", "export_workspace", "import_workspace",
+        "history_list", "history_diff", "history_restore", "activity_clear",
+        "open_settings", "recover", "switch_workspace", "activity_list",
+        "project_open", "project_previous", "project_next", "project_create", "project_move",
+        "project_delete", "project_branch_create", "project_branch_checkout", "project_branch_delete",
+        "project_agent_mode", "project_download", "project_tests"
+      ]
+    },
+    "query": { "type": "string", "maxLength": 4096 },
+    "cursor": { "type": "integer", "minimum": 0 },
+    "sessionId": { "type": "string", "maxLength": 200 },
+    "callId": { "type": "string", "maxLength": 200 },
+    "name": { "type": "string", "maxLength": 120 },
+    "args": { "type": ["object", "string"] },
+    "input": { "type": "string", "maxLength": 200000 },
+    "continue": { "type": "boolean" },
+    "connectionId": { "type": "string", "maxLength": 200 },
+    "provider": { "type": "string", "maxLength": 80 },
+    "model": { "type": "string", "maxLength": 200 },
+    "tools": { "type": "array", "items": { "type": "string" }, "maxItems": 64 },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maxTurns": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "sourceRevision": { "type": "integer", "minimum": 0, "description": "For history_restore, defaults to the active revision's parent when omitted." },
+    "index": { "type": "integer", "minimum": 0 },
+    "dataPolicy": { "enum": ["preserve-data", "restore-checkpoint"] },
+    "nameText": { "type": "string", "maxLength": 200 },
+    "reason": { "type": "string", "maxLength": 2000 }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "op": { "const": "agent_tool" } } },
+      "then": { "required": ["sessionId", "callId", "name", "args"] }
+    },
+    {
+      "if": { "properties": { "op": { "const": "agent_connection" } } },
+      "then": { "required": ["provider"] }
+    }
+  ],
+  "$defs": {
+    "toolResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ok", "status", "tool"],
+      "properties": {
+        "ok": { "type": "boolean" },
+        "status": {
+          "enum": [
+            "OK", "INVALID", "NOT_FOUND", "SOURCE_CHANGED", "STATE_CHANGED", "DENIED",
+            "VIEW_CHANGED", "DISABLED", "UNSUPPORTED", "LIMIT", "INTERRUPTED",
+            "UNCERTAIN", "INTERNAL"
+          ]
+        },
+        "tool": { "type": "string" },
+        "identities": {
+          "type": "object",
+          "additionalProperties": { "type": ["integer", "string", "null"] }
+        },
+        "output": {},
+        "error": { "type": "string", "maxLength": 4000 },
+        "truncated": { "type": "boolean" }
+      }
+    }
+  }
+}

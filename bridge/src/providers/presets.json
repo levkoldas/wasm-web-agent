@@ -1,0 +1,75 @@
+{
+  "openai": {
+    "id": "openai",
+    "label": "OpenAI",
+    "api": "responses",
+    "baseUrl": "https://api.openai.com/v1",
+    "requiresKey": true
+  },
+  "openrouter": {
+    "id": "openrouter",
+    "label": "OpenRouter",
+    "api": "chat",
+    "baseUrl": "https://openrouter.ai/api/v1",
+    "modelsUrl": "https://openrouter.ai/api/v1/models?supported_parameters=tools",
+    "requiresKey": true
+  },
+  "groq": {
+    "id": "groq",
+    "label": "Groq",
+    "api": "chat",
+    "baseUrl": "https://api.groq.com/openai/v1",
+    "requiresKey": true
+  },
+  "deepseek": {
+    "id": "deepseek",
+    "label": "DeepSeek",
+    "api": "chat",
+    "baseUrl": "https://api.deepseek.com/v1",
+    "requiresKey": true
+  },
+  "xai": {
+    "id": "xai",
+    "label": "xAI",
+    "api": "chat",
+    "baseUrl": "https://api.x.ai/v1",
+    "requiresKey": true
+  },
+  "mistral": {
+    "id": "mistral",
+    "label": "Mistral",
+    "api": "chat",
+    "baseUrl": "https://api.mistral.ai/v1",
+    "requiresKey": true
+  },
+  "opencode": {
+    "id": "opencode",
+    "label": "OpenCode",
+    "api": "chat",
+    "baseUrl": "https://opencode.ai/inference/openai/v1",
+    "modelsUrl": "https://opencode.ai/inference/v1/models",
+    "requiresKey": true
+  },
+  "opencode-go": {
+    "id": "opencode-go",
+    "label": "OpenCode Go",
+    "api": "chat",
+    "baseUrl": "https://opencode.ai/inference/go/openai/v1",
+    "modelsUrl": "https://opencode.ai/inference/go/v1/models",
+    "requiresKey": true
+  },
+  "ollama": {
+    "id": "ollama",
+    "label": "Ollama",
+    "api": "chat",
+    "baseUrl": "http://127.0.0.1:11434/v1",
+    "requiresKey": false
+  },
+  "ollama-cloud": {
+    "id": "ollama-cloud",
+    "label": "Ollama Cloud",
+    "api": "chat",
+    "baseUrl": "https://ollama.com/v1",
+    "requiresKey": true
+  }
+}

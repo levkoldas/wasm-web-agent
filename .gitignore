@@ -1,0 +1,39 @@
+# Local build output and caches
+/target/
+/crates/provider-worker/build/
+.wrangler/
+/.workbench-build-*/
+dist/
+node_modules/
+__pycache__/
+*.pyc
+
+# Local data and credentials
+.data/
+.env
+.env.*
+*.sqlite
+*.sqlite3
+*.db
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local temporary output
+.artifacts/
+test-results/
+playwright-report/
+*.log
+*.tmp
+tmp/
+
+# OS and editor metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
+*~

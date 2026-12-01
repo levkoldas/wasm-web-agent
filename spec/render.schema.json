@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/levkoldas/wasm-web-agent/main/spec/render.schema.json",
+  "title": "Wasm Workbench semantic render document",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["viewCounter", "root", "styles"],
+  "properties": {
+    "viewCounter": { "type": "integer", "minimum": 1 },
+    "title": { "type": "string", "maxLength": 200 },
+    "focusScope": {
+      "type": "object",
+      "required": ["id"],
+      "additionalProperties": false,
+      "properties": { "id": { "type": "string" }, "initial": { "type": "string" } }
+    },
+    "focusTarget": {
+      "type": "object",
+      "required": ["id"],
+      "additionalProperties": false,
+      "properties": { "id": { "type": "string" }, "select": { "type": "boolean" } }
+    },
+    "root": { "$ref": "#/$defs/node" },
+    "styles": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": { "$ref": "#/$defs/rule" }
+    },
+    "shortcuts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ctrl+enter": { "$ref": "#/$defs/action" },
+        "ctrl+s": { "$ref": "#/$defs/action" },
+        "ctrl+f": { "$ref": "#/$defs/action" },
+        "alt+x": { "$ref": "#/$defs/action" },
+        "escape": { "$ref": "#/$defs/action" }
+      }
+    }
+  },
+  "$defs": {
+    "action": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_.:-]{1,120}$"
+    },
+    "text": { "type": "string", "maxLength": 65536 },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "tag"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_.:-]{1,160}$" },
+        "tag": { "$ref": "#/$defs/tag" },
+        "text": { "$ref": "#/$defs/text" },
+        "attrs": {
+          "type": "object",
+          "additionalProperties": { "type": ["string", "number", "boolean"] }
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "disabled": { "type": "boolean" },
+            "checked": { "type": "boolean" },
+            "selected": { "type": "boolean" },
+            "value": {},
+            "valueBuffer": { "$ref": "#/$defs/valueBuffer" },
+            "open": { "type": "boolean" },
+            "modal": { "type": "boolean" },
+            "immediate": { "enum": ["import_workspace", "project_import", "stop", "recover"] },
+            "softWrap": { "type": "boolean" },
+            "readOnly": { "type": "boolean" },
+            "autoScroll": { "type": "boolean" }
+          }
+        },
+        "events": {
+          "type": "object",
+          "additionalProperties": false,
+          "propertyNames": {
+            "enum": ["click", "input", "change", "keydown", "submit", "focus", "blur", "cancel"]
+          },
+          "additionalProperties": { "$ref": "#/$defs/action" }
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 10000,
+          "items": { "$ref": "#/$defs/node" }
+        }
+      }
+    },
+    "valueBuffer": {
+      "type": "object",
+      "required": ["name", "counter"],
+      "properties": {
+        "name": { "enum": ["draft-source", "project-file", "agent-composer", "workspace-name"] },
+        "counter": { "type": "integer" },
+        "sourceRange": {
+          "type": "object",
+          "required": ["start", "end"],
+          "properties": {
+            "start": { "type": "integer", "minimum": 0 },
+            "end": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "tag": {
+      "enum": [
+        "div", "section", "main", "header", "footer", "nav", "aside",
+        "h1", "h2", "h3", "h4", "p", "span", "strong", "em", "small",
+        "button", "label", "input", "textarea", "select", "option",
+        "ul", "ol", "li", "table", "thead", "tbody", "tr", "th", "td",
+        "dialog", "form", "fieldset", "legend", "a", "pre", "code", "hr",
+        "svg", "g", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon", "text", "tspan", "defs", "use"
+      ]
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["selector", "declarations"],
+      "properties": {
+        "selector": {
+          "type": "string",
+          "maxLength": 400,
+          "pattern": "^[a-zA-Z0-9 .,#:\\[\\]()_*+~>=\\-\\s]{1,400}$"
+        },
+        "media": {
+          "type": "string",
+          "pattern": "^\\([a-zA-Z0-9:.\\s\\-()]+\\)$"
+        },
+        "declarations": {
+          "type": "object",
+          "additionalProperties": { "type": ["string", "number"] }
+        }
+      }
+    }
+  }
+}

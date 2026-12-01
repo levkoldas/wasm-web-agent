@@ -1,0 +1,108 @@
+{
+  "hostModule": "workbench.host",
+  "memoryExport": "memory",
+  "limits": {
+    "sourceBytes": 8388608,
+    "artifactBytes": 16777216,
+    "viewNodes": 10000,
+    "viewDepth": 64,
+    "maximumMemoryPages": 1024,
+    "eventDeadlineMs": 1000,
+    "candidateDeadlineMs": 5000,
+    "compileDeadlineMs": 10000
+  },
+  "status": {
+    "OK": 0,
+    "INVALID": -1,
+    "OUT_OF_BOUNDS": -2,
+    "BAD_UTF8": -3,
+    "NOT_FOUND": -4,
+    "BUFFER_TOO_SMALL": -5,
+    "LIMIT": -6,
+    "DENIED": -7,
+    "WRONG_PHASE": -8,
+    "STALE_HANDLE": -9,
+    "INTERNAL": -10
+  },
+  "eventKinds": {
+    "BOOT": 0,
+    "INPUT": 1,
+    "BUFFER_CHANGED": 2,
+    "REQUEST_PROGRESS": 3,
+    "REQUEST_COMPLETED": 4,
+    "VIEWPORT_CHANGED": 5,
+    "RESUME": 6,
+    "RECOVERY_NOTICE": 7
+  },
+  "imports": [
+    { "name": "render_submit", "params": ["i32", "i32"], "result": "i32", "contract": "Submit one UTF-8 desired-view document to this event's staging area." },
+    { "name": "state_size", "params": ["i32", "i32"], "result": "i32", "contract": "Return the canonical JSON byte length of a typed state value, or NOT_FOUND." },
+    { "name": "state_read", "params": ["i32", "i32", "i32", "i32"], "result": "i32", "contract": "Copy one complete canonical JSON state value; never truncate silently." },
+    { "name": "state_write", "params": ["i32", "i32", "i32", "i32"], "result": "i32", "contract": "Stage a validated JSON state value for this event; durability is decided by the supervisor after commit." },
+    { "name": "state_delete", "params": ["i32", "i32"], "result": "i32", "contract": "Stage deletion of a state key; absent keys are a successful no-op." },
+    { "name": "request_submit", "params": ["i32", "i32"], "result": "i32", "contract": "Stage one JSON asynchronous operation envelope and return an epoch-local positive handle." },
+    { "name": "buffer_size", "params": ["i32"], "result": "i32", "contract": "Return the byte length of an immutable event/source/blob payload." },
+    { "name": "buffer_read", "params": ["i32", "i32", "i32", "i32"], "result": "i32", "contract": "Read an explicit chunk; zero bytes at end, OUT_OF_BOUNDS beyond end." },
+    { "name": "buffer_retain", "params": ["i32"], "result": "i32", "contract": "Retain an immutable buffer beyond the current event within this instance epoch." },
+    { "name": "buffer_release", "params": ["i32"], "result": "i32", "contract": "Release a retained buffer handle." },
+    { "name": "log", "params": ["i32", "i32", "i32"], "result": "i32", "contract": "Emit one bounded UTF-8 diagnostic line associated with the event." },
+    { "name": "clock_now", "params": [], "result": "f64", "contract": "Epoch milliseconds supplied by the host." },
+    { "name": "random_fill", "params": ["i32", "i32"], "result": "i32", "contract": "Fill the guest byte range using the browser's crypto.getRandomValues." }
+  ],
+  "exports": {
+    "required": [
+      { "name": "memory", "kind": "memory" },
+      { "name": "app_alloc", "kind": "func", "params": ["i32"], "result": "i32" },
+      { "name": "app_free", "kind": "func", "params": ["i32", "i32"], "result": null },
+      { "name": "app_event", "kind": "func", "params": ["i32", "i32", "i32"], "result": "i32" }
+    ],
+    "optional": [
+      { "name": "app_source_event_metadata_only", "kind": "global", "type": "i32", "contract": "A value of 1 at initialization omits the source BUFFER_CHANGED payload. Selection and revision metadata are still sent." }
+    ],
+    "debugExports": { "prefix": "debug_", "kinds": ["func", "global", "table"] }
+  },
+  "memoryProfile": {
+    "index": "wasm32",
+    "shared": false,
+    "maximumRequired": true,
+    "maximumPages": 1024
+  },
+  "eventEnvelope": {
+    "required": ["instanceEpoch", "eventId", "kind"],
+    "kinds": {
+      "boot": "Initial bounded mount. Includes workspaceCounter, revision, sourceHandle, mode and checkpoint presence. workspaceOpened is 1 when opening a workspace without in-memory operations to resume.",
+      "input": "Small semantic event such as a click, focus, key or explicit action.",
+      "buffer_changed": "Includes the document name and composition state. A source change includes the draft counter and byte selection. Nonempty payloads use an immutable buffer unless source metadata-only delivery is enabled.",
+      "request_progress": "Progress for an asynchronous operation, with requestId and payloadHandle.",
+      "request_completed": "Terminal outcome of an asynchronous operation, with requestId and payloadHandle.",
+      "viewport_changed": "Viewport width/height in CSS pixels.",
+      "resume": "Delivered after replacement or recovery, with requestId when a pending operation completed.",
+      "recovery_notice": "Recovery mode notice and retained failed revision metadata."
+    }
+  },
+  "viewDocument": {
+    "tokenField": "viewCounter",
+    "titleField": "title",
+    "rootField": "root",
+    "stylesField": "styles",
+    "shortcutsField": "shortcuts",
+    "focusScopeField": "focusScope",
+    "focusTargetField": "focusTarget",
+    "largeTextProperty": "valueBuffer",
+    "largeTextAuthorization": "The bridge resolves only named workspace buffers (draft-source, project-file, agent-composer, workspace-name).",
+    "readOnlyProperty": "readOnly"
+  },
+  "stateValues": {
+    "types": ["null", "boolean", "string", "finite-number", "array", "object", "tagged-i64"],
+    "taggedI64": { "type": "i64", "decimal": "string" },
+    "safeDictionaries": true,
+    "keyEncoding": "UTF-8"
+  },
+  "forbidden": [
+    "extra host imports",
+    "start sections",
+    "shared memory for the shell profile",
+    "memory64 for the shell profile",
+    "raw HTML, script nodes, javascript: URLs, eval, arbitrary host object handles"
+  ]
+}

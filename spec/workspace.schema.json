@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/levkoldas/wasm-web-agent/main/spec/workspace.schema.json",
+  "title": "Wasm Workbench workspace records and export bundle",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "workspace", "sourceRevisions", "blobs", "assets", "checkpoints"],
+  "properties": {
+    "format": { "const": "wasm-workbench-bundle" },
+    "workspace": { "$ref": "#/$defs/workspace" },
+    "sourceRevisions": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": { "$ref": "#/$defs/sourceRevision" }
+    },
+    "blobs": {
+      "type": "array",
+      "maxItems": 2048,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["digest", "mediaType", "base64"],
+        "properties": {
+          "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+          "mediaType": { "type": "string", "maxLength": 200 },
+          "base64": { "type": "string", "maxLength": 24000000 }
+        }
+      }
+    },
+    "assets": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "workspaceId", "path", "digest", "mediaType", "size", "updatedAt"],
+        "properties": {
+          "key": { "type": "string", "maxLength": 500 },
+          "workspaceId": { "type": "string", "maxLength": 200 },
+          "path": { "type": "string", "maxLength": 400 },
+          "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+          "mediaType": { "type": "string", "maxLength": 200 },
+          "size": { "type": "integer", "minimum": 0 },
+          "updatedAt": { "type": "string" }
+        }
+      }
+    },
+    "checkpoints": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": { "$ref": "#/$defs/checkpoint" }
+    },
+    "conversation": {
+      "type": ["array", "null"],
+      "maxItems": 10000,
+      "items": { "type": "object", "additionalProperties": true }
+    },
+    "toolchain": { "type": "string", "maxLength": 400 },
+    "profile": { "type": "string", "maxLength": 100 }
+  },
+  "$defs": {
+    "workspace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "draftCounter", "draftDigest", "draftSource", "nextRevision", "activeRevision", "knownGoodRevision"],
+      "properties": {
+        "id": { "type": "string", "maxLength": 200 },
+        "name": { "type": "string", "maxLength": 200 },
+        "draftCounter": { "type": "integer", "minimum": 0 },
+        "draftDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "draftSource": { "type": "string" },
+        "draftHead": { "type": ["integer", "null"], "minimum": 1 },
+        "branch": { "type": "string", "maxLength": 80 },
+        "agentEdits": { "enum": ["branch", "direct"] },
+        "branches": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["name", "revision"],
+            "properties": {
+              "name": { "type": "string", "maxLength": 80 },
+              "revision": { "type": "integer", "minimum": 1 }
+            }
+          }
+        },
+        "nextRevision": { "type": "integer", "minimum": 1 },
+        "activeRevision": { "type": ["integer", "null"] },
+        "knownGoodRevision": { "type": ["integer", "null"] },
+        "activeCheckpoint": { "type": ["string", "null"] },
+        "knownGoodCheckpoint": { "type": ["string", "null"] },
+        "updatedAt": { "type": "string" }
+      }
+    },
+    "sourceRevision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "workspaceId", "id", "parentId", "sourceDigest", "author", "message", "createdAt"],
+      "properties": {
+        "key": { "type": "string", "maxLength": 300 },
+        "workspaceId": { "type": "string", "maxLength": 200 },
+        "id": { "type": "integer", "minimum": 1 },
+        "parentId": { "type": ["integer", "null"] },
+        "sourceDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "files": { "type": "array", "maxItems": 999, "items": { "$ref": "#/$defs/file" } },
+        "author": { "enum": ["factory", "user", "agent", "restore"] },
+        "message": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string" }
+      }
+    },
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "digest", "mediaType", "size", "updatedAt"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "mediaType": { "type": "string", "maxLength": 200 },
+        "size": { "type": "integer", "minimum": 0 },
+        "updatedAt": { "type": "string" }
+      }
+    },
+    "checkpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "workspaceId", "sourceRevision", "sequence", "values"],
+      "properties": {
+        "id": { "type": "string", "maxLength": 100 },
+        "workspaceId": { "type": "string", "maxLength": 200 },
+        "sourceRevision": { "type": ["integer", "null"] },
+        "sequence": { "type": "integer", "minimum": 0 },
+        "values": { "type": "object", "additionalProperties": true },
+        "createdAt": { "type": "string" }
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+name: Build static site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    steps:
+      - name: Check out the verified revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          format=sha1
+          if [[ ${#GITHUB_SHA} == 64 ]]; then format=sha256; fi
+          git init --object-format="$format" source
+          git -C source fetch --depth=1 --no-tags "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git -C source checkout --detach FETCH_HEAD
+
+      - name: Install Windows Rust
+        if: runner.os == 'Windows'
+        run: rustup toolchain install 1.100.1-x86_64-pc-windows-gnu --profile minimal --target wasm32-unknown-unknown
+
+      - name: Build static assets
+        working-directory: source
+        run: python scripts/build.py
+
+      - name: Check the optional OpenCode proxy
+        if: runner.os == 'Linux'
+        working-directory: source
+        run: cargo check --locked -p workbench-opencode-proxy
+
+      - name: Compile the Cloudflare provider Worker
+        if: runner.os == 'Linux'
+        working-directory: source
+        run: cargo build --locked --release --target wasm32-unknown-unknown -p workbench-provider-worker

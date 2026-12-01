@@ -1,0 +1,11 @@
+name = "wasm-workbench-proxy"
+main = "build/index.js"
+compatibility_date = "2026-11-29"
+workers_dev = true
+preview_urls = false
+
+[build]
+command = "python ../../scripts/build_provider_worker.py"
+
+[vars]
+WORKBENCH_PROXY_ORIGIN = "https://levkoldas.github.io"

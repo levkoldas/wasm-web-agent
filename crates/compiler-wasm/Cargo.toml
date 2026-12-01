@@ -1,0 +1,13 @@
+[package]
+name = "workbench-compiler-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Browser Wasm service around the authoritative Workbench compiler core"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+workbench-compiler-core = { path = "../compiler-core" }
+serde_json = "1"

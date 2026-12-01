@@ -1,0 +1,21 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/compiler-core",
+    "crates/compiler-wasm",
+    "crates/compiler-cli",
+    "crates/opencode-proxy",
+    "crates/provider-worker",
+]
+
+[workspace.package]
+edition = "2021"
+license = "GPL-3.0-only"
+version = "0.1.0"
+
+[profile.release]
+lto = "thin"
+codegen-units = 8
+panic = "abort"
+opt-level = 3
+strip = "symbols"
